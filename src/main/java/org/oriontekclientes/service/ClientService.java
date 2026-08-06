@@ -1,14 +1,22 @@
 package org.oriontekclientes.service;
 
+import lombok.extern.slf4j.Slf4j;
+import org.oriontekclientes.dto.ClientRequestDTO;
+import org.oriontekclientes.dto.ClientResponseDTO;
 import org.oriontekclientes.exception.ClientExistsWithPhoneException;
 import org.oriontekclientes.exception.ClientNotFoundException;
+import org.oriontekclientes.mapper.ClientMapper;
 import org.oriontekclientes.model.Client;
 import org.oriontekclientes.repository.ClientRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class ClientService {
 
@@ -18,37 +26,56 @@ public class ClientService {
         this.clientRepository = clientRepository;
     }
 
-    public List<Client> findAll() {
-        return clientRepository.findAll();
+    public List<ClientResponseDTO> findAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        Page<Client> clients = clientRepository.findAll(pageable);
+
+        return clients.stream().map(ClientMapper::toDto).toList();
     }
 
-    public Client findById(UUID id) {
-        return clientRepository.findById(id)
+    public ClientResponseDTO findById(UUID id) {
+        Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new ClientNotFoundException(id));
+
+        return ClientMapper.toDto(client);
     }
 
-    public Client create(Client client) {
-        if (clientRepository.existsByPhone(client.getPhone())) {
-            throw new ClientExistsWithPhoneException(client.getPhone());
+    public ClientResponseDTO createClient(ClientRequestDTO clientRequestDTO) {
+        if (clientRepository.existsByPhone(clientRequestDTO.getPhone())) {
+            throw new ClientExistsWithPhoneException(clientRequestDTO.getPhone());
         }
-        return clientRepository.save(client);
+
+        Client savedClient = clientRepository.save(ClientMapper.toModel(clientRequestDTO));
+
+        log.info("Client created: {}", savedClient);
+
+        return ClientMapper.toDto(savedClient);
     }
 
-    public Client update(UUID id, Client client) {
-        if (!clientRepository.existsById(id)) {
-            throw new ClientNotFoundException(id);
+    public ClientResponseDTO updateClient(UUID id, ClientRequestDTO clientRequestDTO) {
+        Client existingClient = clientRepository.findById(id)
+                .orElseThrow(() -> new ClientNotFoundException(id));
+
+        if (clientRepository.existsByPhoneAndIdNot(clientRequestDTO.getPhone(), id)) {
+            throw new ClientExistsWithPhoneException(clientRequestDTO.getPhone());
         }
-        if (clientRepository.existsByPhoneAndIdNot(client.getPhone(), id)) {
-            throw new ClientExistsWithPhoneException(client.getPhone());
-        }
-        client.setId(id);
-        return clientRepository.save(client);
+
+        existingClient.setName(clientRequestDTO.getName());
+        existingClient.setEmail(clientRequestDTO.getEmail());
+        existingClient.setPhone(clientRequestDTO.getPhone());
+
+        Client savedClient = clientRepository.save(existingClient);
+
+        log.info("Client updated: {}", savedClient);
+
+        return ClientMapper.toDto(savedClient);
     }
 
-    public void delete(UUID id) {
-        if (!clientRepository.existsById(id)) {
-            throw new ClientNotFoundException(id);
-        }
+    public void deleteClient(UUID id) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new ClientNotFoundException(id));
+
         clientRepository.deleteById(id);
+
+        log.info("Client deleted: {}", client);
     }
 }

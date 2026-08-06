@@ -1,8 +1,10 @@
 package org.oriontekclientes.controller;
 
 import jakarta.validation.Valid;
-import org.oriontekclientes.model.Client;
+import org.oriontekclientes.dto.ClientRequestDTO;
+import org.oriontekclientes.dto.ClientResponseDTO;
 import org.oriontekclientes.service.ClientService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,29 +23,33 @@ public class ClientController {
     }
 
     @GetMapping
-    public List<Client> getAll() {
-        return clientService.findAll();
+    public List<ClientResponseDTO> getAll(Pageable pageable) {
+        return clientService.findAll(pageable);
     }
 
     @GetMapping("/{id}")
-    public Client getById(@PathVariable UUID id) {
-        return clientService.findById(id);
+    public ResponseEntity<ClientResponseDTO> getById(@PathVariable UUID id) {
+        ClientResponseDTO client = clientService.findById(id);
+
+        return ResponseEntity.ok().body(client);
     }
 
     @PostMapping
-    public ResponseEntity<Client> create(@Valid @RequestBody Client client) {
-        Client saved = clientService.create(client);
+    public ResponseEntity<ClientResponseDTO> create(@Valid @RequestBody ClientRequestDTO request) {
+        ClientResponseDTO saved = clientService.createClient(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @PutMapping("/{id}")
-    public Client update(@PathVariable UUID id, @Valid @RequestBody Client client) {
-        return clientService.update(id, client);
+    public ResponseEntity<ClientResponseDTO> update(@PathVariable UUID id, @Valid @RequestBody ClientRequestDTO request) {
+        ClientResponseDTO client = clientService.updateClient(id, request);
+
+        return ResponseEntity.ok().body(client);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        clientService.delete(id);
+        clientService.deleteClient(id);
         return ResponseEntity.noContent().build();
     }
 }
