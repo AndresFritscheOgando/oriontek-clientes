@@ -63,6 +63,9 @@ public class ClientService {
         existingClient.setEmail(clientRequestDTO.getEmail());
         existingClient.setPhone(clientRequestDTO.getPhone());
 
+        existingClient.getAddresses().clear();
+        existingClient.getAddresses().addAll(ClientMapper.toAddressModels(existingClient, clientRequestDTO.getAddresses()));
+
         Client savedClient = clientRepository.save(existingClient);
 
         log.info("Client updated: {}", savedClient);

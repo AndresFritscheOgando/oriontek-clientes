@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -17,4 +19,5 @@ public class ClientResponseDTO {
     private String name;
     private String email;
     private String phone;
+    private List<AddressResponseDTO> addresses = new ArrayList<>();
 }
