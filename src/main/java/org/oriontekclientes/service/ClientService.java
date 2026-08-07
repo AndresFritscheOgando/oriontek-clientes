@@ -5,6 +5,7 @@ import org.oriontekclientes.dto.ClientRequestDTO;
 import org.oriontekclientes.dto.ClientResponseDTO;
 import org.oriontekclientes.exception.ClientExistsWithPhoneException;
 import org.oriontekclientes.exception.ClientNotFoundException;
+import org.oriontekclientes.mapper.AddressMapper;
 import org.oriontekclientes.mapper.ClientMapper;
 import org.oriontekclientes.model.Client;
 import org.oriontekclientes.repository.ClientRepository;
@@ -64,7 +65,7 @@ public class ClientService {
         existingClient.setPhone(clientRequestDTO.getPhone());
 
         existingClient.getAddresses().clear();
-        existingClient.getAddresses().addAll(ClientMapper.toAddressModels(existingClient, clientRequestDTO.getAddresses()));
+        existingClient.getAddresses().addAll(AddressMapper.toModels(existingClient, clientRequestDTO.getAddresses()));
 
         Client savedClient = clientRepository.save(existingClient);
 
