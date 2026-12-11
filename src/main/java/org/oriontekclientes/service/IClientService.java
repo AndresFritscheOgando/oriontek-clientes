@@ -14,5 +14,4 @@ public interface IClientService {
     ClientResponseDTO createClient(ClientRequestDTO clientRequestDTO);
     ClientResponseDTO updateClient(UUID id, ClientRequestDTO clientRequestDTO);
     void deleteClient(UUID id);
-
 }
