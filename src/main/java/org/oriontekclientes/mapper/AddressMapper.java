@@ -19,14 +19,14 @@ public class AddressMapper {
 
         List<AddressResponseDTO> addressResponseDTOs = new ArrayList<>();
         for (Address address : addresses) {
-            AddressResponseDTO addressResponseDTO = new AddressResponseDTO();
-            addressResponseDTO.setId(address.getId());
-            addressResponseDTO.setStreet(address.getStreet());
-            addressResponseDTO.setCity(address.getCity());
-            addressResponseDTO.setState(address.getState());
-            addressResponseDTO.setZipCode(address.getZipCode());
-            addressResponseDTO.setCountry(address.getCountry());
-            addressResponseDTOs.add(addressResponseDTO);
+            addressResponseDTOs.add(new AddressResponseDTO(
+                    address.getId(),
+                    address.getStreet(),
+                    address.getCity(),
+                    address.getState(),
+                    address.getZipCode(),
+                    address.getCountry()
+            ));
         }
         return addressResponseDTOs;
     }
@@ -39,11 +39,11 @@ public class AddressMapper {
         List<Address> addresses = new ArrayList<>();
         for (AddressRequestDTO addressRequestDTO : addressRequestDTOs) {
             Address address = new Address();
-            address.setStreet(addressRequestDTO.getStreet());
-            address.setCity(addressRequestDTO.getCity());
-            address.setState(addressRequestDTO.getState());
-            address.setZipCode(addressRequestDTO.getZipCode());
-            address.setCountry(addressRequestDTO.getCountry());
+            address.setStreet(addressRequestDTO.street());
+            address.setCity(addressRequestDTO.city());
+            address.setState(addressRequestDTO.state());
+            address.setZipCode(addressRequestDTO.zipCode());
+            address.setCountry(addressRequestDTO.country());
             address.setClient(client);
             addresses.add(address);
         }

@@ -44,8 +44,8 @@ public class ClientService implements IClientService {
 
     @Override
     public ClientResponseDTO createClient(ClientRequestDTO clientRequestDTO) {
-        if (clientRepository.existsByPhone(clientRequestDTO.getPhone())) {
-            throw new ClientExistsWithPhoneException(clientRequestDTO.getPhone());
+        if (clientRepository.existsByPhone(clientRequestDTO.phone())) {
+            throw new ClientExistsWithPhoneException(clientRequestDTO.phone());
         }
 
         Client savedClient = clientRepository.save(ClientMapper.toModel(clientRequestDTO));
@@ -60,16 +60,16 @@ public class ClientService implements IClientService {
         Client existingClient = clientRepository.findById(id)
                 .orElseThrow(() -> new ClientNotFoundException(id));
 
-        if (clientRepository.existsByPhoneAndIdNot(clientRequestDTO.getPhone(), id)) {
-            throw new ClientExistsWithPhoneException(clientRequestDTO.getPhone());
+        if (clientRepository.existsByPhoneAndIdNot(clientRequestDTO.phone(), id)) {
+            throw new ClientExistsWithPhoneException(clientRequestDTO.phone());
         }
 
-        existingClient.setName(clientRequestDTO.getName());
-        existingClient.setEmail(clientRequestDTO.getEmail());
-        existingClient.setPhone(clientRequestDTO.getPhone());
+        existingClient.setName(clientRequestDTO.name());
+        existingClient.setEmail(clientRequestDTO.email());
+        existingClient.setPhone(clientRequestDTO.phone());
 
         existingClient.getAddresses().clear();
-        existingClient.getAddresses().addAll(AddressMapper.toModels(existingClient, clientRequestDTO.getAddresses()));
+        existingClient.getAddresses().addAll(AddressMapper.toModels(existingClient, clientRequestDTO.addresses()));
 
         Client savedClient = clientRepository.save(existingClient);
 
