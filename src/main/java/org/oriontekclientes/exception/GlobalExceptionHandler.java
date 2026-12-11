@@ -1,13 +1,17 @@
 package org.oriontekclientes.exception;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.oriontekclientes.common.api.ApiError;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import java.util.HashMap;
+import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Slf4j
@@ -15,33 +19,34 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        Map<String, String> errors = new HashMap<>();
+    public ResponseEntity<ApiError> handleValidationExceptions(MethodArgumentNotValidException ex,
+                                                               HttpServletRequest request) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+            fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
+        }
 
-        ex.getBindingResult().getAllErrors().forEach(error -> {
-            String fieldName = ((FieldError) error).getField();
-            String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
-        });
-
-        return ResponseEntity.badRequest().body(errors);
+        return build(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
     }
 
     @ExceptionHandler(ClientExistsWithPhoneException.class)
-    public ResponseEntity<Map<String, String>> handleClientExistsWithPhoneException(ClientExistsWithPhoneException ex) {
+    public ResponseEntity<ApiError> handleClientExistsWithPhoneException(ClientExistsWithPhoneException ex,
+                                                                         HttpServletRequest request) {
         log.warn("Phone number already exists: {}", ex.getMessage());
-        Map<String, String> errors = new HashMap<>();
 
-        errors.put("message", "Client already exists with this phone number");
-        return ResponseEntity.badRequest().body(errors);
+        return build(HttpStatus.BAD_REQUEST, "Client already exists with this phone number", request, Map.of());
     }
 
     @ExceptionHandler(ClientNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleClientNotFoundException() {
-        Map<String, String> errors = new HashMap<>();
+    public ResponseEntity<ApiError> handleClientNotFoundException(HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, "Client not found", request, Map.of());
+    }
 
-        errors.put("message", "Client not found");
+    private ResponseEntity<ApiError> build(HttpStatus status, String message, HttpServletRequest request,
+                                           Map<String, String> fieldErrors) {
+        ApiError body = new ApiError(status.value(), status.getReasonPhrase(), message,
+                request.getRequestURI(), fieldErrors, Instant.now());
 
-        return ResponseEntity.badRequest().body(errors);
+        return ResponseEntity.status(status).body(body);
     }
 }
