@@ -37,3 +37,6 @@ src/main/resources/application.properties
 
 ### Interview prep (local only) ###
 interview/
+
+### Docker ###
+.env

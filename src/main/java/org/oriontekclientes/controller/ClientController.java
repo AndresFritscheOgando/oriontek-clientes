@@ -6,6 +6,7 @@ import org.oriontekclientes.dto.ClientRequestDTO;
 import org.oriontekclientes.dto.ClientResponseDTO;
 import org.oriontekclientes.service.IClientService;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +26,7 @@ public class ClientController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<ClientResponseDTO>>> getAll(Pageable pageable) {
+    public ResponseEntity<ApiResponse<List<ClientResponseDTO>>> getAll(@PageableDefault(size = 20, sort = "name") Pageable pageable) {
         List<ClientResponseDTO> clients = clientService.findAll(pageable);
 
         return ResponseEntity.ok(success(null, clients));
