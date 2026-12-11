@@ -8,21 +8,21 @@ import org.springframework.stereotype.Component;
 @Component
 public class ClientMapper {
     public static ClientResponseDTO toDto(Client client) {
-        ClientResponseDTO dto = new ClientResponseDTO();
-        dto.setId(client.getId());
-        dto.setName(client.getName());
-        dto.setEmail(client.getEmail());
-        dto.setPhone(client.getPhone());
-        dto.setAddresses(AddressMapper.toDtos(client.getAddresses()));
-        return dto;
+        return new ClientResponseDTO(
+                client.getId(),
+                client.getName(),
+                client.getEmail(),
+                client.getPhone(),
+                AddressMapper.toDtos(client.getAddresses())
+        );
     }
 
     public static Client toModel(ClientRequestDTO request) {
         Client client = new Client();
-        client.setName(request.getName());
-        client.setEmail(request.getEmail());
-        client.setPhone(request.getPhone());
-        client.setAddresses(AddressMapper.toModels(client, request.getAddresses()));
+        client.setName(request.name());
+        client.setEmail(request.email());
+        client.setPhone(request.phone());
+        client.setAddresses(AddressMapper.toModels(client, request.addresses()));
         return client;
     }
 }
