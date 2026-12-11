@@ -34,18 +34,27 @@ public class GlobalExceptionHandler {
                                                                          HttpServletRequest request) {
         log.warn("Phone number already exists: {}", ex.getMessage());
 
-        return build(HttpStatus.BAD_REQUEST, "Client already exists with this phone number", request, Map.of());
+        return build(HttpStatus.BAD_REQUEST,
+                "Client already exists with this phone number",
+                request,
+                Map.of());
     }
 
     @ExceptionHandler(ClientNotFoundException.class)
     public ResponseEntity<ApiError> handleClientNotFoundException(HttpServletRequest request) {
-        return build(HttpStatus.NOT_FOUND, "Client not found", request, Map.of());
+        return build(HttpStatus.NOT_FOUND,
+                "Client not found",
+                request,
+                Map.of());
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String message, HttpServletRequest request,
                                            Map<String, String> fieldErrors) {
-        ApiError body = new ApiError(status.value(), status.getReasonPhrase(), message,
-                request.getRequestURI(), fieldErrors, Instant.now());
+        ApiError body = new ApiError(status.value(),
+                status.getReasonPhrase(),
+                message,
+                request.getRequestURI(),
+                fieldErrors, Instant.now());
 
         return ResponseEntity.status(status).body(body);
     }
