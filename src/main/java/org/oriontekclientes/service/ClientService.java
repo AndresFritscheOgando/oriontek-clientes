@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @Slf4j
 @Service
-public class ClientService {
+public class ClientService implements IClientService {
 
     private final ClientRepository clientRepository;
 
@@ -27,12 +27,14 @@ public class ClientService {
         this.clientRepository = clientRepository;
     }
 
+    @Override
     public List<ClientResponseDTO> findAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
         Page<Client> clients = clientRepository.findAll(pageable);
 
         return clients.stream().map(ClientMapper::toDto).toList();
     }
 
+    @Override
     public ClientResponseDTO findById(UUID id) {
         Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new ClientNotFoundException(id));
@@ -40,6 +42,7 @@ public class ClientService {
         return ClientMapper.toDto(client);
     }
 
+    @Override
     public ClientResponseDTO createClient(ClientRequestDTO clientRequestDTO) {
         if (clientRepository.existsByPhone(clientRequestDTO.getPhone())) {
             throw new ClientExistsWithPhoneException(clientRequestDTO.getPhone());
@@ -52,6 +55,7 @@ public class ClientService {
         return ClientMapper.toDto(savedClient);
     }
 
+    @Override
     public ClientResponseDTO updateClient(UUID id, ClientRequestDTO clientRequestDTO) {
         Client existingClient = clientRepository.findById(id)
                 .orElseThrow(() -> new ClientNotFoundException(id));
@@ -74,6 +78,7 @@ public class ClientService {
         return ClientMapper.toDto(savedClient);
     }
 
+    @Override
     public void deleteClient(UUID id) {
         Client client = clientRepository.findById(id)
                 .orElseThrow(() -> new ClientNotFoundException(id));

@@ -3,7 +3,7 @@ package org.oriontekclientes.controller;
 import jakarta.validation.Valid;
 import org.oriontekclientes.dto.ClientRequestDTO;
 import org.oriontekclientes.dto.ClientResponseDTO;
-import org.oriontekclientes.service.ClientService;
+import org.oriontekclientes.service.IClientService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +16,9 @@ import java.util.UUID;
 @RequestMapping("/api/clients")
 public class ClientController {
 
-    private final ClientService clientService;
+    private final IClientService clientService;
 
-    public ClientController(ClientService clientService) {
+    public ClientController(IClientService clientService) {
         this.clientService = clientService;
     }
 
