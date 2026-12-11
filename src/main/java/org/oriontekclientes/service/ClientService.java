@@ -11,7 +11,6 @@ import org.oriontekclientes.model.Client;
 import org.oriontekclientes.repository.ClientRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,7 +27,7 @@ public class ClientService implements IClientService {
     }
 
     @Override
-    public List<ClientResponseDTO> findAll(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
+    public List<ClientResponseDTO> findAll(Pageable pageable) {
         Page<Client> clients = clientRepository.findAll(pageable);
 
         return clients.stream().map(ClientMapper::toDto).toList();
